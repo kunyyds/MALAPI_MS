@@ -1,9 +1,10 @@
 from sqlmodel import SQLModel, Field, Relationship
-from typing import List, Optional
+from typing import List, Optional, TYPE_CHECKING
 import datetime
-# 从 attack_mitre.py 导入 AttackTechnique，因为技术和组件函数之间有映射关系
-from attack_mitre import AttackTechnique 
-from attack_llm import LLManalysisCache
+
+if TYPE_CHECKING:
+    from app.models.attack_mitre import AttackTechnique
+    from app.models.attack_llm import LLManalysisCache
 
 # --- 主数据模型 ---
 
@@ -97,4 +98,4 @@ class AttackMapping(AttackMappingBase, table=True):
     # 正向关系：指向对应的函数
     function: Optional[MalAPIFunction] = Relationship(back_populates="attack_mappings")
     # 正向关系：指向对应的攻击技术
-    technique: Optional[AttackTechnique] = Relationship(back_populates="functions")
+    technique: Optional["AttackTechnique"] = Relationship(back_populates="functions")

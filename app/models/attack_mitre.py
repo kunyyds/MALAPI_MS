@@ -94,8 +94,12 @@ class AttackTechnique(AttackTechniqueBase, table=True):
         link_model=AttackTechniqueTacticLink
     )
     # 正向关系：如果是子技术，指向父技术
-    parent_technique: Optional["AttackTechnique"] = Field(
-        sa_column=Field(foreign_key="attack_techniques.technique_id")
+    parent_technique: Optional["AttackTechnique"] = Relationship(
+        sa_relationship_kwargs={
+            "foreign_keys": "[AttackTechnique.parent_technique_id]",
+        }
     )
     # 反向关系：一个父技术可以有多个子技术
-    sub_techniques: List["AttackTechnique"] = Relationship(back_populates="parent_technique")
+    sub_techniques: List["AttackTechnique"] = Relationship(
+        back_populates="parent_technique"
+    )
