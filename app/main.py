@@ -66,9 +66,9 @@ async def health():
     }
 
 
-# 未来可以在这里添加路由
-# from app.api.endpoints import router
-# app.include_router(router, prefix=settings.api_prefix)
+# 注册 API 路由
+from app.api.endpoints import router
+app.include_router(router, prefix=settings.api_prefix)
 
 
 # 当直接运行此模块时启动服务器

@@ -7,7 +7,9 @@ from contextlib import asynccontextmanager, contextmanager
 from typing import AsyncGenerator, Generator
 
 from sqlmodel import Session, SQLModel, create_engine
-from sqlalchemy.orm import sessionmaker
+
+from app.models import model_component, model_mitre
+# from sqlalchemy.orm import sessionmaker
 
 from .config import get_settings
 
@@ -68,7 +70,7 @@ class DatabaseManager:
             SQLAlchemy 会话工厂
         """
         if self._session_factory is None:
-            self._session_factory = sessionmaker(
+            self._session_factory = Session(
                 bind=self.engine,
                 autocommit=False,
                 autoflush=False,
@@ -86,13 +88,13 @@ class DatabaseManager:
         Yields:
             数据库会话
         """
-        session = self.session_factory()
+        session = self.session_factory
         try:
             yield session
             session.commit()
         except Exception as e:
             session.rollback()
-            logger.error(f"数据库会话错误: {e}")
+            logger.error(f"数据库会话错误 in get_session: {e}")
             raise
         finally:
             session.close()
@@ -104,7 +106,7 @@ class DatabaseManager:
         基于 SQLModel 中定义的模型创建表结构
         """
         # 导入所有模型以确保它们被注册到 metadata
-        from app.models import attack_mitre, attack_components, attack_llm
+        from app.models import model_llm
 
         SQLModel.metadata.create_all(self.engine)
         logger.info("数据库表已创建")
@@ -116,7 +118,7 @@ class DatabaseManager:
         警告：此操作会删除所有数据！
         """
         # 导入所有模型
-        from app.models import attack_mitre, attack_components, attack_llm
+        from app.models import model_llm
 
         SQLModel.metadata.drop_all(self.engine)
         logger.info("数据库表已删除")
@@ -151,13 +153,13 @@ def get_db() -> Generator[Session, None, None]:
     Yields:
         数据库会话
     """
-    session = db_manager.session_factory()
+    session = db_manager.session_factory
     try:
         yield session
         session.commit()
     except Exception as e:
         session.rollback()
-        logger.error(f"数据库会话错误: {e}")
+        logger.error(f"数据库会话错误 in get_db: {e}")
         raise
     finally:
         session.close()

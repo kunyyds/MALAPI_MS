@@ -1,10 +1,7 @@
 from sqlmodel import SQLModel, Field, Relationship
-from typing import List, Optional, TYPE_CHECKING
+from typing import List, Optional
 import datetime
 
-if TYPE_CHECKING:
-    from app.models.attack_mitre import AttackTechnique
-    from app.models.attack_llm import LLManalysisCache
 
 # --- 主数据模型 ---
 
@@ -24,19 +21,6 @@ class MalAPIFunctionBase(SQLModel):
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
     updated_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
 
-class MalAPIFunction(MalAPIFunctionBase, table=True):
-    """
-    恶意软件API函数表。
-    """
-    __tablename__ = "malapi_functions"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    # 反向关系：一个父函数可以有多个子函数
-    children: List["FunctionChild"] = Relationship(back_populates="parent_function")
-    # 反向关系：一个函数可以有多个ATT&CK映射
-    attack_mappings: List["AttackMapping"] = Relationship(back_populates="function")
-    # 反向关系：一个函数可以有多个LLM分析缓存记录
-    llm_analysis_caches: List["LLManalysisCache"] = Relationship(back_populates="function")
 
 class FunctionChildBase(SQLModel):
     """
@@ -48,15 +32,6 @@ class FunctionChildBase(SQLModel):
     child_description: Optional[str] = Field(default=None)
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
 
-class FunctionChild(FunctionChildBase, table=True):
-    """
-    函数子组件表。
-    """
-    __tablename__ = "function_children"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    # 正向关系：指向父函数
-    parent_function: Optional[MalAPIFunction] = Relationship(back_populates="children")
 
 class MalAPIMetadataBase(SQLModel):
     """
@@ -72,13 +47,6 @@ class MalAPIMetadataBase(SQLModel):
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
     updated_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
 
-class MalAPIMetadata(MalAPIMetadataBase, table=True):
-    """
-    MalAPI元数据表。
-    """
-    __tablename__ = "malapi_metadata"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
 
 class AttackMappingBase(SQLModel):
     """
@@ -88,14 +56,3 @@ class AttackMappingBase(SQLModel):
     technique_id: str = Field(foreign_key="attack_techniques.technique_id")
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
 
-class AttackMapping(AttackMappingBase, table=True):
-    """
-    ATT&CK映射表 (函数与技术之间的关联)。
-    """
-    __tablename__ = "attack_mappings"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    # 正向关系：指向对应的函数
-    function: Optional[MalAPIFunction] = Relationship(back_populates="attack_mappings")
-    # 正向关系：指向对应的攻击技术
-    technique: Optional["AttackTechnique"] = Relationship(back_populates="functions")

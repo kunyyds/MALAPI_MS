@@ -1,9 +1,6 @@
 from sqlmodel import SQLModel, Field, Relationship
-from typing import Optional, TYPE_CHECKING
+from typing import Optional
 import datetime
-
-if TYPE_CHECKING:
-    from app.models.attack_components import MalAPIFunction 
 
 # --- 主数据模型 ---
 
@@ -21,15 +18,6 @@ class LLManalysisCacheBase(SQLModel):
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
     expires_at: Optional[datetime.datetime] = Field(default=None)
 
-class LLManalysisCache(LLManalysisCacheBase, table=True):
-    """
-    LLM分析缓存表。
-    """
-    __tablename__ = "llm_analysis_cache"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    # 正向关系：指向对应的函数
-    function: Optional["MalAPIFunction"] = Relationship(back_populates="llm_analysis_caches")
 
 '''
 class AttackPlanHistoryBase(SQLModel):

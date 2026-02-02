@@ -40,18 +40,6 @@ class AttackTacticBase(SQLModel):
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
     updated_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
 
-class AttackTactic(AttackTacticBase, table=True):
-    """
-    ATT&CK战术表。
-    """
-    __tablename__ = "attack_tactics"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    # 反向关系：一个战术可以对应多个技术
-    techniques: List["AttackTechnique"] = Relationship(
-        back_populates="tactics",
-        link_model=AttackTechniqueTacticLink
-    )
 
 
 class AttackTechniqueBase(SQLModel):
@@ -81,25 +69,3 @@ class AttackTechniqueBase(SQLModel):
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
     updated_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
 
-class AttackTechnique(AttackTechniqueBase, table=True):
-    """
-    ATT&CK技术表。
-    """
-    __tablename__ = "attack_techniques"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    # 反向关系：一个技术可以属于多个战术
-    tactics: List[AttackTactic] = Relationship(
-        back_populates="techniques",
-        link_model=AttackTechniqueTacticLink
-    )
-    # 正向关系：如果是子技术，指向父技术
-    parent_technique: Optional["AttackTechnique"] = Relationship(
-        sa_relationship_kwargs={
-            "foreign_keys": "[AttackTechnique.parent_technique_id]",
-        }
-    )
-    # 反向关系：一个父技术可以有多个子技术
-    sub_techniques: List["AttackTechnique"] = Relationship(
-        back_populates="parent_technique"
-    )
