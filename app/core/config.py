@@ -2,6 +2,7 @@
 应用配置管理模块
 提供数据库和应用配置，支持环境变量覆盖
 """
+
 from functools import lru_cache
 from typing import Optional
 from pydantic import Field, SecretStr
@@ -20,21 +21,19 @@ class DatabaseSettings(BaseSettings):
 
     # 数据库类型 (sqlite, postgresql, mysql)
     db_type: str = Field(
-        default="sqlite",
-        description="数据库类型: sqlite, postgresql, mysql"
+        default="sqlite", description="数据库类型: sqlite, postgresql, mysql"
     )
 
     # SQLite 配置
-    sqlite_path: str = Field(
-        default="malapi.db",
-        description="SQLite 数据库文件路径"
-    )
+    sqlite_path: str = Field(default="malapi.db", description="SQLite 数据库文件路径")
 
     # PostgreSQL 配置
     postgres_host: str = Field(default="localhost", description="PostgreSQL 主机地址")
     postgres_port: int = Field(default=5432, description="PostgreSQL 端口")
     postgres_user: Optional[str] = Field(default=None, description="PostgreSQL 用户名")
-    postgres_password: Optional[SecretStr] = Field(default=None, description="PostgreSQL 密码")
+    postgres_password: Optional[SecretStr] = Field(
+        default=None, description="PostgreSQL 密码"
+    )
     postgres_dbname: str = Field(default="malapi", description="PostgreSQL 数据库名")
 
     # MySQL 配置
@@ -45,10 +44,7 @@ class DatabaseSettings(BaseSettings):
     mysql_dbname: str = Field(default="malapi", description="MySQL 数据库名")
 
     # 通用数据库配置
-    db_echo: bool = Field(
-        default=False,
-        description="是否输出 SQL 语句（开发模式）"
-    )
+    db_echo: bool = Field(default=False, description="是否输出 SQL 语句（开发模式）")
     db_pool_size: int = Field(default=5, description="数据库连接池大小")
     db_max_overflow: int = Field(default=10, description="连接池最大溢出数")
     db_pool_timeout: int = Field(default=30, description="连接池获取连接超时时间（秒）")
@@ -71,7 +67,11 @@ class DatabaseSettings(BaseSettings):
         elif db_type == "postgresql":
             # PostgreSQL URL 格式: postgresql://user:password@host:port/dbname
             user = self.postgres_user or ""
-            password = self.postgres_password.get_secret_value() if self.postgres_password else ""
+            password = (
+                self.postgres_password.get_secret_value()
+                if self.postgres_password
+                else ""
+            )
             if user and password:
                 return f"postgresql://{user}:{password}@{self.postgres_host}:{self.postgres_port}/{self.postgres_dbname}"
             else:
@@ -80,7 +80,9 @@ class DatabaseSettings(BaseSettings):
         elif db_type == "mysql":
             # MySQL URL 格式: mysql+pymysql://user:password@host:port/dbname
             user = self.mysql_user or ""
-            password = self.mysql_password.get_secret_value() if self.mysql_password else ""
+            password = (
+                self.mysql_password.get_secret_value() if self.mysql_password else ""
+            )
             if user and password:
                 return f"mysql+pymysql://{user}:{password}@{self.mysql_host}:{self.mysql_port}/{self.mysql_dbname}"
             else:
@@ -114,7 +116,7 @@ class DatabaseSettings(BaseSettings):
         env_file_encoding="utf-8",
         env_prefix="DB_",  # 环境变量前缀
         case_sensitive=False,
-        extra="ignore"
+        extra="ignore",
     )
 
 
@@ -140,14 +142,11 @@ class Settings(BaseSettings):
     # 其他配置（可扩展）
     cors_origins: list[str] = Field(
         default=["http://localhost:3000", "http://localhost:8000"],
-        description="CORS 允许的源"
+        description="CORS 允许的源",
     )
 
     model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=False,
-        extra="ignore"
+        env_file=".env", env_file_encoding="utf-8", case_sensitive=False, extra="ignore"
     )
 
 

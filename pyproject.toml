@@ -8,6 +8,7 @@ dependencies = [
     "aiomysql>=0.3.2",
     "aiosqlite>=0.22.1",
     "asyncpg>=0.31.0",
+    "black>=26.1.0",
     "fastapi>=0.128.0",
     "pydantic-settings>=2.12.0",
     "sqlite-web>=0.7.0",

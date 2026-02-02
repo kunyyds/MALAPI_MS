@@ -3,6 +3,7 @@ FastAPI 应用主入口
 
 恶意软件组件管理系统 API 服务
 """
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -68,6 +69,7 @@ async def health():
 
 # 注册 API 路由
 from app.api.endpoints import router
+
 app.include_router(router, prefix=settings.api_prefix)
 
 

@@ -4,11 +4,15 @@ import datetime
 
 # --- 主数据模型 ---
 
+
 class LLManalysisCacheBase(SQLModel):
     """
     LLM分析缓存的基础模型 (不包含ID)。
     """
-    function_id: int = Field(foreign_key="malapi_functions.id") # 指向恶意软件组件信息表
+
+    function_id: int = Field(
+        foreign_key="malapi_functions.id"
+    )  # 指向恶意软件组件信息表
     analysis_type: str = Field(max_length=50)
     llm_model: Optional[str] = Field(default=None, max_length=100)
     analysis_result: Optional[str] = Field(default=None)

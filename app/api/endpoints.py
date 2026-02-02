@@ -1,6 +1,7 @@
 """
 API 端点定义
 """
+
 from typing import Dict
 
 from fastapi import APIRouter, Depends
@@ -8,7 +9,6 @@ from sqlmodel import Session
 
 from app.core.database import get_db
 from app.services.matrix_service import get_matrix_data
-
 
 router = APIRouter()
 

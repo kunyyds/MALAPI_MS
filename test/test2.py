@@ -21,6 +21,7 @@ class Node(SQLModel, table=True):
     )
     children: list["Node"] = Relationship(back_populates="parent")
 
+
 def test() -> None:
     # 建库建表:
     sqlite_file_name = "database.db"
@@ -53,7 +54,7 @@ def test() -> None:
     assert node_aa.parent.parent.children[1].parent is root_node
     assert node_ba.parent.data == "b"
     assert all(n.data.startswith("a") for n in node_ab.parent.children)
-    assert (node_ba.parent.parent.id == node_ba.parent.parent_id == root_node.id)
+    assert node_ba.parent.parent.id == node_ba.parent.parent_id == root_node.id
     assert isinstance(root_node.id, int)
 
 
