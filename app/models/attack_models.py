@@ -59,6 +59,7 @@ class AttackTechnique(AttackTechniqueBase, table=True):
     __tablename__ = "attack_techniques"
 
     id: Optional[int] = Field(default=None, primary_key=True)
+
     # 反向关系：一个技术可以属于多个战术
     tactics: List[AttackTactic] = Relationship(
         back_populates="techniques",
@@ -66,17 +67,29 @@ class AttackTechnique(AttackTechniqueBase, table=True):
     )
     attack_mappings: List["AttackMapping"] = Relationship(back_populates="technique")
 
-    '''
+    # 自引用关系：父子技术层级
     # 正向关系：如果是子技术，指向父技术
+    # parent_technique: Optional["AttackTechnique"] = Relationship(
+    #     back_populates="sub_techniques"
+    # )
     parent_technique: Optional["AttackTechnique"] = Relationship(
+        back_populates="sub_techniques",
         sa_relationship_kwargs={
-            "foreign_keys": "[AttackTechnique.parent_technique_id]",
+            "foreign_keys": "AttackTechnique.parent_technique_id",
+            "remote_side": "AttackTechnique.id"
         }
     )
     # 反向关系：一个父技术可以有多个子技术
+    # sub_techniques: List["AttackTechnique"] = Relationship(
+    #     back_populates="parent_technique",
+    #     sa_relationship_kwargs={
+    #         # "order_by": "AttackTechnique.technique_id",
+    #         "remote_side": "AttackTechnique.id"
+    #     }
+    # )
     sub_techniques: List["AttackTechnique"] = Relationship(
-        back_populates="parent_technique"
-    )'''
+        back_populates="parent_technique",
+    )
 
 class AttackMapping(AttackMappingBase, table=True):
     """

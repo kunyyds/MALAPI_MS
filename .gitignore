@@ -11,3 +11,9 @@ wheels/
 
 # database files
 *.db
+
+# IDE files
+.spec-workflow
+
+# history
+.history

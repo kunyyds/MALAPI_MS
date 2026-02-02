@@ -16,7 +16,7 @@ router = APIRouter()
 @router.get("/matrix", response_model=Dict[str, dict])
 async def get_tactics_techniques_matrix(db: Session = Depends(get_db)):
     """
-    获取战术-技术映射矩阵
+    获取战术-技术映射矩阵，包含父子技术层级
 
     返回格式：
     {
@@ -27,7 +27,14 @@ async def get_tactics_techniques_matrix(db: Session = Depends(get_db)):
           {
             "id": "T1190",
             "name": "Exploit Public-Facing Application",
-            "api_count": 0
+            "api_count": 0,
+            "sub_techniques": [
+              {
+                "id": "T1190.001",
+                "name": "...",
+                "api_count": 0
+              }
+            ]
           }
         ]
       }

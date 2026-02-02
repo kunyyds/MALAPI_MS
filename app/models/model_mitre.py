@@ -49,8 +49,9 @@ class AttackTechniqueBase(SQLModel):
     technique_id: str = Field(unique=True, index=True, max_length=20)
     technique_name: str = Field(max_length=255)
     is_sub_technique: bool = Field(default=False)
-    parent_technique_id: Optional[str] = Field(default=None, max_length=20)
     
+    # 更改其类型以简化自引用关系的定义 str-->int
+    parent_technique_id: Optional[int] = Field(default=None, max_length=20,foreign_key="attack_techniques.id")
     description: Optional[str] = Field(default=None)
     
     mitre_description: Optional[str] = Field(default=None)
