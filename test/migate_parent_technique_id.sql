@@ -76,14 +76,17 @@ LEFT JOIN attack_techniques AS new_parent ON old.parent_technique_id = new_paren
 -- 3. 重命名原表
 ALTER TABLE attack_techniques RENAME TO attack_techniques_old;
 
--- 4. 将新表重命名为原表名
-ALTER TABLE attack_techniques_new RENAME TO attack_techniques;
 
--- 5. (可选) 重新创建索引和外键约束
+
+-- 4. (可选) 重新创建索引和外键约束
 -- 如果原表有针对 parent_technique_id 的索引，需要在此处重新创建
 -- CREATE INDEX idx_parent_tech_id ON attack_techniques(parent_technique_id);
 -- 如果需要，可以在这里添加外键约束（虽然 SQLite 对外键约束的支持默认是关闭的）
 -- ALTER TABLE attack_techniques ADD CONSTRAINT fk_parent_technique FOREIGN KEY (parent_technique_id) REFERENCES attack_techniques(id);
 
--- 6. 清理：删除旧的表
+-- 5. 清理：删除旧的表
 DROP TABLE attack_techniques_old;
+
+-- 6. 将新表重命名并保持和其它表的依赖关系
+ALTER TABLE attack_techniques_new RENAME TO attack_techniques_old;
+ALTER TABLE attack_techniques_old RENAME TO attack_techniques;
