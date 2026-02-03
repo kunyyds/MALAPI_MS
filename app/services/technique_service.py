@@ -23,6 +23,7 @@ def _get_components_for_technique(
     Returns:
         组件列表，每个组件包含 id, hash_id, alias, summary, source_technique_id
     """
+    # TODO 联表查询优化
     query = (
         select(AttackMapping, MalAPIFunction)
         .join(MalAPIFunction, AttackMapping.function_id == MalAPIFunction.id)
@@ -50,7 +51,7 @@ def get_technique_details(db: Session, tech_id: str) -> Optional[Dict]:
 
     Args:
         db: 数据库会话
-        tech_id: 技术ID（如 T1190 或 T1190.001）
+        tech_id: 技术ID（如 T1027 或 T1027.001）
 
     Returns:
         技术详情字典，包含技术信息、关联战术、映射组件列表。

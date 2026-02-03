@@ -10,6 +10,7 @@ from sqlmodel import Session
 from app.core.database import get_db
 from app.services.matrix_service import get_matrix_data
 from app.services.technique_service import get_technique_details
+from app.services.component_service import get_component_details
 
 router = APIRouter()
 
@@ -92,4 +93,37 @@ async def get_technique_by_id(tech_id: str, db: Session = Depends(get_db)):
     result = get_technique_details(db, tech_id)
     if not result:
         raise HTTPException(status_code=404, detail="Technique not found")
+    return result
+
+
+@router.get("/components/{id}")
+async def get_component_by_id(id: int, db: Session = Depends(get_db)):
+    """
+    获取指定组件的详细信息及映射技术列表
+
+    返回格式：
+    {
+        "id": 1,
+        "hash_id": "...",
+        "alias": "...",
+        "root_function": "...",
+        "summary": "...",
+        "cpp_code": "...",
+        "cpp_filepath": "...",
+        "manifest_json": "...",
+        "tries": 1,
+        "status": "ok",
+        "created_at": "2024-01-01T00:00:00",
+        "updated_at": "2024-01-01T00:00:00",
+        "mapped_techniques": [
+            {
+                "technique_id": "T1190",
+                "technique_name": "Exploit Public-Facing Application"
+            }
+        ]
+    }
+    """
+    result = get_component_details(db, id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Component not found")
     return result
