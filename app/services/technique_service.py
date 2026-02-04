@@ -106,7 +106,7 @@ def get_technique_details(db: Session, tech_id: str) -> Optional[Dict]:
         "tactics": tactics,
         "mapped_components": components,
         "total_component_count": len(components),
-        "sub_techniques_summary": sub_techniques_summary
-        if sub_techniques_summary
-        else None,
+        "sub_techniques_summary": (
+            sub_techniques_summary if sub_techniques_summary else None
+        ),
     }

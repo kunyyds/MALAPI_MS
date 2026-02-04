@@ -31,7 +31,9 @@ def get_component_details(db: Session, component_id: int) -> Optional[Dict]:
     # 2. 查询映射的技术列表
     mappings_query = (
         select(AttackMapping, AttackTechnique)
-        .join(AttackTechnique, AttackMapping.technique_id == AttackTechnique.technique_id)
+        .join(
+            AttackTechnique, AttackMapping.technique_id == AttackTechnique.technique_id
+        )
         .where(AttackMapping.function_id == component_id)
     )
     mappings = db.exec(mappings_query).all()
@@ -58,11 +60,11 @@ def get_component_details(db: Session, component_id: int) -> Optional[Dict]:
         "manifest_json": component.manifest_json,
         "tries": component.tries,
         "status": component.status,
-        "created_at": component.created_at.isoformat()
-        if component.created_at
-        else None,
-        "updated_at": component.updated_at.isoformat()
-        if component.updated_at
-        else None,
+        "created_at": (
+            component.created_at.isoformat() if component.created_at else None
+        ),
+        "updated_at": (
+            component.updated_at.isoformat() if component.updated_at else None
+        ),
         "mapped_techniques": mapped_techniques,
     }
