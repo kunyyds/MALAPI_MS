@@ -214,5 +214,6 @@ async def get_components_by_hash(hash_value: str, db: Session = Depends(get_db))
         "total_count": 1
     }
     """
+    #TODO 更新参数说明
     result = get_components_by_hash_id(db, hash_value)
     return result
