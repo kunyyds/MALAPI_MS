@@ -10,7 +10,8 @@ from sqlmodel import Session
 from app.core.database import get_db
 from app.services.matrix_service import get_matrix_data
 from app.services.technique_service import get_technique_details
-from app.services.component_service import get_component_details
+from app.services.component_service import get_component_details, get_components_by_hash_id
+from app.services.llm_service import analyze_cpp_code
 
 router = APIRouter()
 
@@ -126,4 +127,92 @@ async def get_component_by_id(id: int, db: Session = Depends(get_db)):
     result = get_component_details(db, id)
     if not result:
         raise HTTPException(status_code=404, detail="Component not found")
+    return result
+
+
+@router.get("/components/{id}/analysis")
+async def analyze_component_code(id: int, db: Session = Depends(get_db)):
+    """
+    对指定组件的C++代码进行大模型分析
+
+    返回格式：
+    {
+        "component_id": 1,
+        "hash_id": "...",
+        "alias": "...",
+        "analysis": {
+            "summary": "代码功能概述",
+            "key_functions": ["main", "process_data"],
+            "purpose": "该函数的主要用途",
+            "security_notes": "...",
+            "explanation": "详细的代码解释"
+        },
+        "metadata": {
+            "model": "deepseek-chat",
+            "tokens_used": 123,
+            "timestamp": "2024-01-01T00:00:00"
+        }
+    }
+    """
+    # 查询组件
+    from app.models.attack_models import MalAPIFunction
+    from sqlmodel import select
+
+    component_query = select(MalAPIFunction).where(MalAPIFunction.id == id)
+    component = db.exec(component_query).first()
+
+    if not component:
+        raise HTTPException(status_code=404, detail="Component not found")
+
+    # 检查是否有 cpp_code
+    if not component.cpp_code or component.cpp_code.strip() == "":
+        raise HTTPException(
+            status_code=400,
+            detail="Component has no C++ code to analyze",
+        )
+
+    # 调用 LLM 服务进行分析
+    component_info = {
+        "id": component.id,
+        "hash_id": component.hash_id,
+        "alias": component.alias,
+        "summary": component.summary,
+    }
+
+    result = await analyze_cpp_code(component.cpp_code, component_info)
+
+    return result
+
+
+@router.get("/malware/{hash_value}")
+async def get_components_by_hash(hash_value: str, db: Session = Depends(get_db)):
+    """
+    根据 hash_id 获取组件列表
+
+    返回格式：
+    {
+        "hash_id": "...",
+        "components": [
+            {
+                "id": 1,
+                "hash_id": "...",
+                "alias": "...",
+                "root_function": "...",
+                "summary": "...",
+                "cpp_filepath": "...",
+                "manifest_json": "...",
+                "tries": 1,
+                "status": "ok",
+                "mapped_techniques": [
+                    {
+                        "technique_id": "T1190",
+                        "technique_name": "Exploit Public-Facing Application"
+                    }
+                ]
+            }
+        ],
+        "total_count": 1
+    }
+    """
+    result = get_components_by_hash_id(db, hash_value)
     return result
