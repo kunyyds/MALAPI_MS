@@ -10,7 +10,10 @@ from sqlmodel import Session
 from app.core.database import get_db
 from app.services.matrix_service import get_matrix_data
 from app.services.technique_service import get_technique_details
-from app.services.component_service import get_component_details, get_components_by_hash_id
+from app.services.component_service import (
+    get_component_details,
+    get_components_by_hash_id,
+)
 from app.services.llm_service import analyze_cpp_code
 
 router = APIRouter()
@@ -214,6 +217,6 @@ async def get_components_by_hash(hash_value: str, db: Session = Depends(get_db))
         "total_count": 1
     }
     """
-    #TODO 更新参数说明
+    # TODO 更新参数说明
     result = get_components_by_hash_id(db, hash_value)
     return result

@@ -83,9 +83,7 @@ def get_components_by_hash_id(db: Session, hash_id: str) -> Dict:
         组件列表字典，包含 hash_id、组件列表和总数。
     """
     # 1. 查询匹配 hash_id 的所有组件
-    components_query = select(MalAPIFunction).where(
-        MalAPIFunction.hash_id == hash_id
-    )
+    components_query = select(MalAPIFunction).where(MalAPIFunction.hash_id == hash_id)
     components = db.exec(components_query).all()
 
     # 2. 为每个组件构建详细信息
@@ -202,6 +200,7 @@ def update_or_insert_component(
         existing_component.tries = manifest_json_data.get("tries", 1)
         # 更新 updated_at 时间戳
         import datetime
+
         existing_component.updated_at = datetime.datetime.now()
 
         db.add(existing_component)
@@ -212,7 +211,7 @@ def update_or_insert_component(
             AttackMapping.function_id == existing_component.id
         )
         db.delete(old_mappings_query)
-
+        # TODO 是否需要先查询再删除，或者直接 delete 语句删除
         # 根据传入的 mapped_techniques 创建新映射
         for tech in mapped_techniques:
             new_mapping = AttackMapping(
@@ -255,8 +254,8 @@ def update_or_insert_component(
                 technique_id=tech.get("technique_id"),
             )
             db.add(new_mapping)
-    
-    #TODO 是否需要手动提交
+
+    # TODO 是否需要手动提交
     # 5. 提交事务
     db.commit()
 

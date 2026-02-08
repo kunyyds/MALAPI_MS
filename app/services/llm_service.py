@@ -58,7 +58,9 @@ class DeepSeekClient:
                 result = response.json()
                 return result
         except httpx.HTTPStatusError as e:
-            raise Exception(f"DeepSeek API 请求失败: {e.response.status_code} - {e.response.text}")
+            raise Exception(
+                f"DeepSeek API 请求失败: {e.response.status_code} - {e.response.text}"
+            )
         except httpx.RequestError as e:
             raise Exception(f"DeepSeek API 请求错误: {str(e)}")
 
