@@ -1,0 +1,20 @@
+# # Python-generated files
+# __pycache__/
+# *.py[oc]
+# build/
+# dist/
+# wheels/
+# *.egg-info
+
+# # Virtual environments
+# .venv
+
+# database files
+*.db
+
+# IDE files
+.spec-workflow
+CLAUDE.md
+
+# history
+.history
