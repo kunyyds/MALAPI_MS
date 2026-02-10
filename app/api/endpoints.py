@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session
 
 from app.core.database import get_db
-from app.services.matrix_service import get_matrix_data
+from app.services.matrix_service import get_matrix_data, get_tactic_details
 from app.services.technique_service import get_technique_details
 from app.services.component_service import (
     get_component_details,
@@ -219,4 +219,39 @@ async def get_components_by_hash(hash_value: str, db: Session = Depends(get_db))
     """
     # TODO 更新参数说明
     result = get_components_by_hash_id(db, hash_value)
+    return result
+
+@router.get("/tactic/{tactic_id}")
+async def get_tactic_by_id(tactic_id: str, db: Session = Depends(get_db)):
+    """
+    获取指定战术的详细信息及技术列表
+
+    返回格式：
+    {
+        "tactic_id": "TA0001",
+        "tactic_name_en": "Initial Access",
+        "tactic_name_cn": "初始访问",
+        "description": "...",
+        "techniques": [
+            {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application",
+                "is_sub_technique": false,
+                "api_count": 5,
+                "sub_techniques": [
+                    {
+                        "id": "T1190.001",
+                        "name": "...",
+                        "api_count": 2
+                    }
+                ]
+            }
+        ],
+        "total_technique_count": 8,
+        "total_api_count": 12
+    }
+    """
+    result = get_tactic_details(db, tactic_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Tactic not found")
     return result
