@@ -52,13 +52,6 @@ function goToPage(page: number) {
   })
 }
 
-function changePage(delta: number) {
-  const newPage = currentPage.value + delta
-  if (newPage >= 1 && newPage <= totalPages.value) {
-    goToPage(newPage)
-  }
-}
-
 // 从 sessionStorage 恢复滚动位置
 function restoreScrollPosition(techId: string, page: number) {
   const key = `scroll_${techId}_${page}`

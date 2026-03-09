@@ -7,10 +7,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useComponentStore } from '@/stores/component'
 import { analyzeComponent } from '@/api/analysis'
-import { ElMessage } from 'element-plus'
-import { ArrowLeft, ChatLineRound } from '@element-plus/icons-vue'
+import { ArrowLeft } from '@element-plus/icons-vue'
 import CodeBlock from '@/components/CodeBlock.vue'
-import AnalysisResult from '@/components/AnalysisResult.vue'
+import type { ComponentAnalysis } from '@/types/analysis'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,33 +17,12 @@ const componentStore = useComponentStore()
 
 const loading = computed(() => componentStore.loading)
 const component = computed(() => componentStore.component)
-const analyzing = ref(false)
-const analysis = ref<any>(null)
+const codeExpanded = ref(true)
+const analysisResult = ref<ComponentAnalysis | null>(null)
+const isAnalyzing = ref(false)
 
-watch(
-  () => route.params.id,
-  (newId) => {
-    if (newId) {
-      componentStore.fetchComponent(Number(newId))
-      analysis.value = null
-    }
-  },
-  { immediate: true }
-)
-
-async function handleAnalyze() {
-  if (!component.value) return
-
-  analyzing.value = true
-  try {
-    analysis.value = await analyzeComponent(component.value.id)
-    ElMessage.success('分析完成')
-  } catch (error) {
-    ElMessage.error('分析失败')
-    console.error(error)
-  } finally {
-    analyzing.value = false
-  }
+function toggleCodeExpand() {
+  codeExpanded.value = !codeExpanded.value
 }
 
 function handleTechniqueClick(techId: string) {
@@ -55,6 +33,33 @@ function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'N/A'
   return new Date(dateStr).toLocaleString('zh-CN')
 }
+
+async function handleAnalyze() {
+  if (!component.value?.id) return
+  
+  isAnalyzing.value = true
+  analysisResult.value = null
+  
+  try {
+    const result = await analyzeComponent(component.value.id)
+    analysisResult.value = result
+  } catch (error) {
+    console.error('分析失败:', error)
+  } finally {
+    isAnalyzing.value = false
+  }
+}
+
+watch(
+  () => route.params.id,
+  (newId) => {
+    if (newId) {
+      componentStore.fetchComponent(Number(newId))
+      analysisResult.value = null
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -117,17 +122,21 @@ function formatDate(dateStr: string | null): string {
         <template #header>
           <div class="card-header">
             <span>C++ 代码</span>
-            <el-button type="primary" @click="handleAnalyze" :loading="analyzing" :icon="ChatLineRound">
-              LLM 分析
-            </el-button>
+            <div class="header-actions">
+              <el-button size="small" @click="toggleCodeExpand">
+                {{ codeExpanded ? '收起' : '展开' }}
+              </el-button>
+            </div>
           </div>
         </template>
-        <CodeBlock :code="component.cpp_code" language="cpp" />
-      </el-card>
-
-      <el-card v-if="analysis" class="analysis-card">
-        <template #header>LLM 分析结果</template>
-        <AnalysisResult :analysis="analysis" />
+        <CodeBlock 
+          :code="component.cpp_code" 
+          language="cpp" 
+          :show-line-numbers="true"
+          :analysis="analysisResult"
+          :is-analyzing="isAnalyzing"
+          @analyze="handleAnalyze"
+        />
       </el-card>
     </div>
   </div>
@@ -163,17 +172,25 @@ function formatDate(dateStr: string | null): string {
 }
 
 .techniques-card,
-.code-card,
-.analysis-card {
+.code-card {
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.code-card :deep(.el-card__body) {
+  padding: 0;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .mapped-techniques {

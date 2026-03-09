@@ -9,7 +9,8 @@ defineProps<{
   analysis: ComponentAnalysis['analysis']
 }>()
 
-function formatExplanation(text: string): string {
+function formatExplanation(text: string | null | undefined): string {
+  if (!text) return '无'
   return text
     .replace(/\n/g, '<br>')
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
