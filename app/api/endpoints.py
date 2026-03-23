@@ -2,9 +2,10 @@
 API 端点定义
 """
 
-from typing import Dict
+from typing import AsyncGenerator, Dict
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlmodel import Session
 
 from app.core.database import get_db
@@ -14,7 +15,12 @@ from app.services.component_service import (
     get_component_details,
     get_components_by_hash_id,
 )
-from app.services.llm_service import analyze_cpp_code
+from app.services.llm_service import (
+    analyze_cpp_code,
+    get_cached_analysis,
+    save_analysis_cache,
+)
+from app.services.llm.client import LLMClient
 
 router = APIRouter()
 
@@ -135,29 +141,60 @@ async def get_component_by_id(id: int, db: Session = Depends(get_db)):
 
 @router.get("/components/{id}/analysis")
 async def analyze_component_code(id: int, db: Session = Depends(get_db)):
-    """
-    对指定组件的C++代码进行大模型分析
+    cached_result = get_cached_analysis(db, id)
+    component_data = get_component_details(db, id)
+    if not component_data:
+        raise HTTPException(status_code=404, detail="Component not found")
 
-    返回格式：
-    {
-        "component_id": 1,
-        "hash_id": "...",
-        "alias": "...",
-        "analysis": {
-            "summary": "代码功能概述",
-            "key_functions": ["main", "process_data"],
-            "purpose": "该函数的主要用途",
-            "security_notes": "...",
-            "explanation": "详细的代码解释"
-        },
-        "metadata": {
-            "model": "deepseek-chat",
-            "tokens_used": 123,
-            "timestamp": "2024-01-01T00:00:00"
+    if cached_result:
+        return {
+            **component_data,
+            "analysis": cached_result["analysis"],
+            "metadata": cached_result["metadata"],
         }
+
+    if not component_data.get("cpp_code") or component_data["cpp_code"].strip() == "":
+        raise HTTPException(
+            status_code=400,
+            detail="Component has no C++ code to analyze",
+        )
+
+    component_info = {
+        "id": component_data["id"],
+        "hash_id": component_data["hash_id"],
+        "alias": component_data["alias"],
+        "summary": component_data["summary"],
+        "mapped_techniques": component_data.get("mapped_techniques", []),
     }
+
+    result = await analyze_cpp_code(component_data["cpp_code"], component_info)
+
+    save_analysis_cache(
+        db,
+        function_id=id,
+        analysis_result=result["analysis"],
+        metadata=result["metadata"],
+    )
+
+    return {
+        **component_data,
+        "analysis": result["analysis"],
+        "metadata": result["metadata"],
+    }
+
+
+@router.get("/components/{id}/analysis/stream")
+async def analyze_component_code_stream(
+    id: int, db: Session = Depends(get_db)
+) -> StreamingResponse:
     """
-    # 查询组件
+    SSE 流式分析组件 C++ 代码
+
+    返回 SSE 事件流：
+    - type: delta, data: {text: "..."} - 内容片段
+    - type: done, data: {analysis: {...}} - 完成，附带完整分析
+    - type: error, data: {message: "..."} - 错误信息
+    """
     from app.models.attack_models import MalAPIFunction
     from sqlmodel import select
 
@@ -167,14 +204,12 @@ async def analyze_component_code(id: int, db: Session = Depends(get_db)):
     if not component:
         raise HTTPException(status_code=404, detail="Component not found")
 
-    # 检查是否有 cpp_code
     if not component.cpp_code or component.cpp_code.strip() == "":
         raise HTTPException(
             status_code=400,
             detail="Component has no C++ code to analyze",
         )
 
-    # 调用 LLM 服务进行分析
     component_info = {
         "id": component.id,
         "hash_id": component.hash_id,
@@ -182,9 +217,23 @@ async def analyze_component_code(id: int, db: Session = Depends(get_db)):
         "summary": component.summary,
     }
 
-    result = await analyze_cpp_code(component.cpp_code, component_info)
+    client = LLMClient()
+    code = component.cpp_code or ""
 
-    return result
+    async def event_generator() -> AsyncGenerator[str, None]:
+        async for event in client.analyze_cpp_code_stream(code, component_info):
+            yield event
+        await client.close()
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.get("/malware/{hash_value}")
@@ -220,6 +269,7 @@ async def get_components_by_hash(hash_value: str, db: Session = Depends(get_db))
     # TODO 更新参数说明
     result = get_components_by_hash_id(db, hash_value)
     return result
+
 
 @router.get("/tactic/{tactic_id}")
 async def get_tactic_by_id(tactic_id: str, db: Session = Depends(get_db)):

@@ -97,6 +97,7 @@ def get_matrix_data(db: Session) -> Dict[str, dict]:
 
     return result
 
+
 def get_tactic_details(db: Session, tactic_id: str) -> Optional[Dict]:
     """
     获取指定战术的详细信息及技术列表
