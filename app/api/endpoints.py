@@ -21,6 +21,10 @@ from app.services.llm_service import (
     save_analysis_cache,
 )
 from app.services.llm.client import LLMClient
+from app.services.attack_path_service import (
+    analyze_attack_path_stream,
+    get_cached_attack_path,
+)
 
 router = APIRouter()
 
@@ -305,3 +309,57 @@ async def get_tactic_by_id(tactic_id: str, db: Session = Depends(get_db)):
     if not result:
         raise HTTPException(status_code=404, detail="Tactic not found")
     return result
+
+
+@router.post("/attack-path/analyze")
+async def analyze_attack_path(
+    binary_path: str,
+    hash_id: str,
+    root_function: str = "main",
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    from sqlmodel import select
+    from app.models.attack_models import MalAPIFunction
+
+    component_query = select(MalAPIFunction).where(MalAPIFunction.hash_id == hash_id)
+    components = db.exec(component_query).first()
+
+    if not components:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No components found for hash_id: {hash_id}",
+        )
+
+    cached_result = get_cached_attack_path(db, hash_id)
+    if cached_result:
+        return StreamingResponse(
+            iter([f"data: {cached_result['analysis']}\n\n"]),
+            media_type="text/event-stream",
+        )
+
+    async def event_generator() -> AsyncGenerator[str, None]:
+        async for event in analyze_attack_path_stream(
+            binary_path, hash_id, root_function, db
+        ):
+            yield event
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.get("/attack-path/{hash_id}")
+async def get_attack_path_analysis(hash_id: str, db: Session = Depends(get_db)):
+    cached_result = get_cached_attack_path(db, hash_id)
+    if not cached_result:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No cached analysis found for hash_id: {hash_id}",
+        )
+    return cached_result

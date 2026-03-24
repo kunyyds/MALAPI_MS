@@ -79,6 +79,7 @@ async def health():
 
 # 注册 API 路由
 from app.api.endpoints import router
+
 app.include_router(router, prefix=settings.api_prefix)
 
 

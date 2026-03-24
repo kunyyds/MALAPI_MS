@@ -23,31 +23,20 @@ class LLManalysisCacheBase(SQLModel):
     expires_at: Optional[datetime.datetime] = Field(default=None)
 
 
-'''
-class AttackPlanHistoryBase(SQLModel):
-    """
-    攻击计划历史的基础模型 (不包含ID)。
-    """
-    plan_id: str = Field(unique=True, max_length=100)
-    objective: str = Field() # TEXT 类型
-    selected_techniques: Optional[str] = Field(default=None) # JSON 作为文本存储
-    constraints: Optional[str] = Field(default=None) # JSON 作为文本存储
-    environment: Optional[str] = Field(default=None)
-    plan_result: Optional[str] = Field(default=None) # JSON 作为文本存储
-    risk_assessment: Optional[str] = Field(default=None)
+class AttackPathAnalysisCacheBase(SQLModel):
+    hash_id: str = Field(index=True, max_length=40)
+    binary_path: Optional[str] = Field(default=None, max_length=500)
+    root_function: Optional[str] = Field(default=None, max_length=255)
+    callgraph_data: Optional[str] = Field(default=None)
+    components_summary: Optional[str] = Field(default=None)
+    analysis_result: Optional[str] = Field(default=None)
     llm_model: Optional[str] = Field(default=None, max_length=100)
     token_usage: Optional[int] = Field(default=None)
-    cost_usd: Optional[float] = Field(default=None, max_digits=10, decimal_places=4)
     created_at: datetime.datetime = Field(default_factory=datetime.datetime.now)
+    expires_at: Optional[datetime.datetime] = Field(default=None)
 
-class AttackPlanHistory(AttackPlanHistoryBase, table=True):
-    """
-    攻击计划历史表。
-    """
-    __tablename__ = "attack_plan_history"
 
-    id: Optional[int] = Field(default=None, primary_key=True)
-
+'''
 
 class UsageStatisticsBase(SQLModel):
     """

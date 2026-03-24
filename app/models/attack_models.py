@@ -12,7 +12,10 @@ from app.models.model_component import (
     FunctionChildBase,
     MalAPIMetadataBase,
 )
-from app.models.model_llm import LLManalysisCacheBase
+from app.models.model_llm import (
+    LLManalysisCacheBase,
+    AttackPathAnalysisCacheBase,
+)
 
 
 class MalAPIFunction(MalAPIFunctionBase, table=True):
@@ -111,13 +114,13 @@ class AttackTechnique(AttackTechniqueBase, table=True):
 
 class AttackMapping(AttackMappingBase, table=True):
     """
-    ATT&CK映射表 (函数与技术之间的关联)。
+    ATT&CK映射表 (组件与技术之间的关联)。
     """
 
     __tablename__ = "attack_mappings"
 
     id: Optional[int] = Field(default=None, primary_key=True)
-    # 正向关系：指向对应的函数
+    # 正向关系：指向对应的组件
     function: Optional[MalAPIFunction] = Relationship(back_populates="attack_mappings")
     # 正向关系：指向对应的攻击技术
     technique: Optional["AttackTechnique"] = Relationship(
@@ -137,3 +140,9 @@ class LLManalysisCache(LLManalysisCacheBase, table=True):
     function: Optional["MalAPIFunction"] = Relationship(
         back_populates="llm_analysis_caches"
     )
+
+
+class AttackPathAnalysisCache(AttackPathAnalysisCacheBase, table=True):
+    __tablename__ = "attack_path_analysis_cache"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
