@@ -1,0 +1,23 @@
+[project]
+name = "backend-fastapi"
+version = "0.1.0"
+description = "this is a backend platform for the Malware_Components Manage System"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiohttp>=3.13.3",
+    "aiomysql>=0.3.2",
+    "aiosqlite>=0.22.1",
+    "angr>=9.2.204",
+    "asyncpg>=0.31.0",
+    "black>=26.1.0",
+    "fastapi>=0.128.0",
+    "httpx>=0.28.0",
+    "pydantic-settings>=2.12.0",
+    "pytest>=9.0.2",
+    "r2pipe>=1.9.8",
+    "sqlite-web>=0.7.0",
+    "sqlmodel>=0.0.31",
+    "uvicorn>=0.40.0",
+]
+

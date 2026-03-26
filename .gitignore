@@ -15,6 +15,24 @@
 # IDE files
 .spec-workflow
 CLAUDE.md
+AGENTS.md
+# history
+.history# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# database files
+*.db
+
+# IDE files
+.spec-workflow
 
 # history
 .history
