@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
-from app.core.database import db_manager, init_db
+from app.core.database import  init_db, close_engine
 from app.settings import settings
 
 
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
     init_db()
     yield
     # 关闭时清理资源
-    db_manager.close()
+    close_engine()
 
 
 # 创建 FastAPI 应用实例
