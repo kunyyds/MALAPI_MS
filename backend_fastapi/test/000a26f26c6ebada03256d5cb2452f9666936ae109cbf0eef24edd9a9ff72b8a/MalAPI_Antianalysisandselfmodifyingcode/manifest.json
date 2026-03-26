@@ -1,0 +1,28 @@
+{
+  "status": "ok",
+  "root_function": "sub_403712",
+  "alias": "MalAPI_Antianalysisandselfmodifyingcode",
+  "summary": "This function performs obfuscated arithmetic operations, memory writes, and includes anti-debugging techniques such as reading the Global Descriptor Table Register (GDTR) and triggering a trap (int 0). The code appears to be self-modifying and contains conditional jumps based on arithmetic flags, suggesting evasion or anti-analysis behavior.",
+  "attck": [
+    {
+      "technique_id": "T1497",
+      "technique_name": "Virtualization/Sandbox Evasion",
+      "confidence": "medium"
+    },
+    {
+      "technique_id": "T1622",
+      "technique_name": "Debugger Evasion",
+      "confidence": "high"
+    },
+    {
+      "technique_id": "T1027",
+      "technique_name": "Obfuscated Files or Information",
+      "confidence": "high"
+    }
+  ],
+  "children_aliases": {},
+  "source_hlil": "D:\\Experimental data\\ori100\\extracted\\malicious\\roi_decomp\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\0x403712.hlil.c",
+  "alias_map_json": "D:\\Experimental data\\ori100\\extracted\\malicious\\alias_map\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\0x403712.hlil\\sub_403712_alias_map.json",
+  "generated_cpp": "D:\\Experimental data\\ori100\\extracted\\malicious\\cpp_api\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\MalAPI_Antianalysisandselfmodifyingcode\\MalAPI_Antianalysisandselfmodifyingcode.cpp",
+  "tries": 1
+}

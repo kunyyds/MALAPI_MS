@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "root_function": "sub_402eb7",
+  "alias": "MalAPI_Placeholder",
+  "summary": "该函数执行大量混淆的算术和逻辑运算，涉及多个寄存器和内存地址的复杂操作，包括加法、减法、位运算（如OR、AND）、条件分支和循环。代码结构高度混淆，包含大量无意义的操作和跳转，可能用于反分析或作为解密/解包例程的一部分。",
+  "attck": [
+    {
+      "technique_id": "T1027",
+      "technique_name": "Obfuscated Files or Information",
+      "confidence": "high"
+    }
+  ],
+  "children_aliases": {},
+  "source_hlil": "D:\\Experimental data\\ori100\\extracted\\malicious\\roi_decomp\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\0x402eb7.hlil.c",
+  "alias_map_json": "D:\\Experimental data\\ori100\\extracted\\malicious\\alias_map\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\0x402eb7.hlil\\sub_402eb7_alias_map.json",
+  "generated_cpp": "D:\\Experimental data\\ori100\\extracted\\malicious\\cpp_api\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\MalAPI_Placeholder\\MalAPI_Placeholder.cpp",
+  "tries": 1
+}

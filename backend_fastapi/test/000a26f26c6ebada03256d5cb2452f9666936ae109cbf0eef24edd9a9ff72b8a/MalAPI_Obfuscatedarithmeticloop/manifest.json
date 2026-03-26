@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "root_function": "sub_402004",
+  "alias": "MalAPI_Obfuscatedarithmeticloop",
+  "summary": "Performs complex arithmetic operations and pointer manipulations with multiple conditional branches, likely part of obfuscated code or decryption routine.",
+  "attck": [
+    {
+      "technique_id": "T1027",
+      "technique_name": "Obfuscated Files or Information",
+      "confidence": "high"
+    },
+    {
+      "technique_id": "T1140",
+      "technique_name": "Deobfuscate/Decode Files or Information",
+      "confidence": "medium"
+    }
+  ],
+  "children_aliases": {},
+  "source_hlil": "D:\\Experimental data\\ori100\\extracted\\malicious\\roi_decomp\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\0x402004.hlil.c",
+  "alias_map_json": "D:\\Experimental data\\ori100\\extracted\\malicious\\alias_map\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\0x402004.hlil\\sub_402004_alias_map.json",
+  "generated_cpp": "D:\\Experimental data\\ori100\\extracted\\malicious\\cpp_api\\000a26f26c6ebada03256d5cb2452f9666936ae109cbf0eef24edd9a9ff72b8a\\MalAPI_Obfuscatedarithmeticloop\\MalAPI_Obfuscatedarithmeticloop.cpp",
+  "tries": 1
+}
