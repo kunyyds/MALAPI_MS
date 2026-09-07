@@ -2,12 +2,14 @@
 .venv
 
 # database files
-*.db
+# *.db
 
 # IDE files
 .spec-workflow
 CLAUDE.md
 AGENTS.md
+flowviz
+
 .spec-workflow
 
 # history

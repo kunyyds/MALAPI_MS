@@ -77,37 +77,11 @@ function toggleTechniqueExpand(techId: string) {
   setExpanded(techId, !current)
 }
 
-function toggleTacticExpand(tacticId: string) {
-  const tactic = tactics.value.find(t => t.id === tacticId)
-  if (!tactic) return
-
-  const allExpanded = tactic.techniques.every(tech =>
-    !hasSubTechniques(tech) || isExpanded(tech.id)
-  )
-
-  // 展开/收起所有有子技术的技术
-  tactic.techniques.forEach(tech => {
-    if (hasSubTechniques(tech)) {
-      setExpanded(tech.id, !allExpanded)
-    }
-  })
-}
 
 function hasSubTechniques(tech: any): boolean {
   return tech.sub_techniques && tech.sub_techniques.length > 0
 }
 
-function hasSubTechniquesInTactic(tactic: any): boolean {
-  return tactic.techniques.some((tech: any) => hasSubTechniques(tech))
-}
-
-function isAllExpanded(tactic: any): boolean {
-  return tactic.techniques.every((tech: any) =>
-    !hasSubTechniques(tech) || isExpanded(tech.id)
-  )
-}
-
-// 计算每个战术下所有技术的 API 总数
 function getTacticApiCount(tactic: any): number {
   return tactic.techniques.reduce((sum: number, tech: any) => sum + (tech.api_count || 0), 0)
 }

@@ -18,6 +18,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '战术-技术矩阵' }
       },
       {
+        path: 'statistics',
+        name: 'Statistics',
+        component: () => import('@/views/StatisticsView.vue'),
+        meta: { title: '映射统计' }
+      },
+      {
         path: 'technique/:techId',
         name: 'TechniqueDetail',
         component: () => import('@/views/TechniqueDetailView.vue'),

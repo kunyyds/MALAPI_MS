@@ -35,7 +35,7 @@ function formatDate(dateStr: string | null): string {
 }
 
 async function handleAnalyze() {
-  if (!component.value?.id) return
+  if (!component.value?.id || isAnalyzing.value) return
   
   isAnalyzing.value = true
   analysisResult.value = null

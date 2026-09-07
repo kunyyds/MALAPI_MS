@@ -14,6 +14,10 @@ function goToMatrix() {
 function goToSearch() {
   router.push({ name: 'Search' })
 }
+
+function goToStatistics() {
+  router.push({ name: 'Statistics' })
+}
 </script>
 
 <template>
@@ -26,6 +30,7 @@ function goToSearch() {
         </div>
         <nav class="header-nav">
           <a @click="goToMatrix" :class="{ active: $route.name === 'Matrix' }">矩阵视图</a>
+          <a @click="goToStatistics" :class="{ active: $route.name === 'Statistics' }">映射统计</a>
           <a @click="goToSearch" :class="{ active: $route.name === 'Search' }">搜索</a>
         </nav>
       </div>

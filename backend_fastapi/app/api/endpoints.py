@@ -15,16 +15,20 @@ from app.services.component_service import (
     get_component_details,
     get_components_by_hash_id,
 )
+from app.services.statistics_service import (
+    get_technique_distribution,
+    get_tactic_api_distribution,
+)
 from app.services.llm_service import (
     analyze_cpp_code,
     get_cached_analysis,
     save_analysis_cache,
 )
 from app.services.llm.client import LLMClient
-from app.services.attack_path_service import (
-    analyze_attack_path_stream,
-    get_cached_attack_path,
-)
+# from app.services.attack_path_service import (
+#     analyze_attack_path_stream,
+#     get_cached_attack_path,
+# )
 
 router = APIRouter()
 
@@ -151,9 +155,20 @@ async def analyze_component_code(id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Component not found")
 
     if cached_result:
+        # 转换 cached_result 以匹配前端期望的结构
+        analysis_data = cached_result["analysis"]
+        formatted_analysis = {
+            "summary": analysis_data.get("summary", ""),
+            "purpose": analysis_data.get("summary", ""),
+            "key_functions": analysis_data.get("key_functions", []),
+            "security_notes": analysis_data.get("security_impact", {}).get("impact_description", ""),
+            "explanation": analysis_data.get("detailed_explanation", "")
+        }
         return {
-            **component_data,
-            "analysis": cached_result["analysis"],
+            "component_id": component_data["id"],
+            "hash_id": component_data["hash_id"],
+            "alias": component_data["alias"],
+            "analysis": formatted_analysis,
             "metadata": cached_result["metadata"],
         }
 
@@ -173,6 +188,16 @@ async def analyze_component_code(id: int, db: Session = Depends(get_db)):
 
     result = await analyze_cpp_code(component_data["cpp_code"], component_info)
 
+    # 转换 analysis 以匹配前端期望的结构
+    analysis_data = result["analysis"]
+    formatted_analysis = {
+        "summary": analysis_data.get("summary", ""),
+        "purpose": analysis_data.get("summary", ""),
+        "key_functions": analysis_data.get("key_functions", []),
+        "security_notes": analysis_data.get("security_impact", {}).get("impact_description", ""),
+        "explanation": analysis_data.get("detailed_explanation", "")
+    }
+
     save_analysis_cache(
         db,
         function_id=id,
@@ -181,8 +206,10 @@ async def analyze_component_code(id: int, db: Session = Depends(get_db)):
     )
 
     return {
-        **component_data,
-        "analysis": result["analysis"],
+        "component_id": component_data["id"],
+        "hash_id": component_data["hash_id"],
+        "alias": component_data["alias"],
+        "analysis": formatted_analysis,
         "metadata": result["metadata"],
     }
 
@@ -363,3 +390,128 @@ async def get_attack_path_analysis(hash_id: str, db: Session = Depends(get_db)):
             detail=f"No cached analysis found for hash_id: {hash_id}",
         )
     return cached_result
+
+
+# MITRE ATT&CK 数据更新端点
+@router.post("/mitre/update")
+async def trigger_mitre_update(db: Session = Depends(get_db)):
+    """
+    手动触发 MITRE ATT&CK 数据更新
+    
+    返回格式：
+    {
+        "status": "success",
+        "message": "更新完成",
+        "stats": {
+            "tactics_added": 0,
+            "tactics_updated": 14,
+            "tactics_deleted": 0,
+            "techniques_added": 5,
+            "techniques_updated": 200,
+            "techniques_deleted": 2,
+            "links_added": 10,
+            "links_deleted": 5
+        }
+    }
+    """
+    from app.services.mitre.service import MitreUpdateService
+    
+    try:
+        service = MitreUpdateService(db)
+        stats = await service.run_update(use_cache=False)
+        
+        return {
+            "status": "success",
+            "message": "MITRE ATT&CK 数据更新完成",
+            "stats": {
+                "tactics_added": stats.tactics_added,
+                "tactics_updated": stats.tactics_updated,
+                "tactics_deleted": stats.tactics_deleted,
+                "techniques_added": stats.techniques_added,
+                "techniques_updated": stats.techniques_updated,
+                "techniques_deleted": stats.techniques_deleted,
+                "links_added": stats.links_added,
+                "links_deleted": stats.links_deleted,
+            },
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"更新失败: {str(e)}")
+
+
+@router.get("/mitre/update/status")
+async def get_mitre_update_status(db: Session = Depends(get_db)):
+    """
+    获取 MITRE ATT&CK 数据更新状态
+    
+    返回格式：
+    {
+        "is_running": false,
+        "last_update": "2024-01-15T10:00:00",
+        "next_scheduled_update": "2024-01-22T10:00:00",
+        "last_status": "success",
+        "last_error": null,
+        "last_update_stats": {
+            "tactics_added": 0,
+            "tactics_updated": 14,
+            "tactics_deleted": 0,
+            "techniques_added": 5,
+            "techniques_updated": 200,
+            "techniques_deleted": 2,
+            "links_added": 10,
+            "links_deleted": 5
+        }
+    }
+    """
+    from app.services.mitre.service import MitreUpdateService
+    
+    service = MitreUpdateService(db)
+    return service.get_status()
+
+
+# 统计端点
+@router.get("/statistics/technique-distribution")
+async def get_statistics_technique_distribution(db: Session = Depends(get_db)):
+    """
+    获取组件映射的技术标签分布统计
+
+    返回格式：
+    {
+        "total_mappings": 1000,
+        "total_techniques": 150,
+        "technique_distribution": [
+            {
+                "technique_id": "T1055",
+                "technique_name": "Process Injection",
+                "mapping_count": 50,
+                "description": "..."
+            }
+        ],
+        "tactic_distribution": [
+            {"tactic_name": "Defense Evasion", "count": 200},
+            {"tactic_name": "Execution", "count": 150}
+        ],
+        "top_techniques": [
+            {"technique_id": "T1055", "technique_name": "Process Injection", "mapping_count": 50}
+        ]
+    }
+    """
+    return get_technique_distribution(db)
+
+
+@router.get("/statistics/tactic-api-distribution")
+async def get_statistics_tactic_api_distribution(db: Session = Depends(get_db)):
+    """
+    获取每个战术下组件映射 API 的分布
+
+    返回格式：
+    [
+        {
+            "tactic_id": "TA0001",
+            "tactic_name_en": "Initial Access",
+            "tactic_name_cn": "初始访问",
+            "api_count": 50,
+            "technique_count": 10
+        }
+    ]
+    """
+    return get_tactic_api_distribution(db)

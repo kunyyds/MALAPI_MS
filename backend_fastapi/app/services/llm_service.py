@@ -30,6 +30,9 @@ def get_cached_analysis(
     Returns:
         缓存结果字典，如果无缓存或已过期返回 None
     """
+    import logging
+    logger = logging.getLogger(__name__)
+
     cache_query = select(LLManalysisCache).where(
         LLManalysisCache.function_id == function_id,
         LLManalysisCache.analysis_type == analysis_type,
@@ -37,11 +40,14 @@ def get_cached_analysis(
     cached = db.exec(cache_query).first()
 
     if not cached:
+        logger.info(f"Cache miss for function_id={function_id}, analysis_type={analysis_type}")
         return None
 
     if cached.expires_at and cached.expires_at <= datetime.now():
+        logger.info(f"Cache expired for function_id={function_id}, expires_at={cached.expires_at}, now={datetime.now()}")
         return None
 
+    logger.info(f"Cache hit for function_id={function_id}")
     return {
         "analysis": (
             json.loads(cached.analysis_result) if cached.analysis_result else None

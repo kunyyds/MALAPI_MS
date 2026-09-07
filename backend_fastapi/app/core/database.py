@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from typing import Generator
 
 from sqlmodel import Session, SQLModel, create_engine
+from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
 
